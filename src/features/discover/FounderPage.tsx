@@ -63,7 +63,7 @@ export default function FounderPage() {
     <div className="mx-auto max-w-7xl px-6 md:px-10">
       <div className="flex items-center justify-between rule-b pb-4">
         <Link to="/discover" className="label inline-flex items-center gap-2 text-ink hover:text-accent"><ArrowLeft size={12} /> Discover</Link>
-        <Label>{n ? <>Dossier No. {pad(n)} of {all.length}</> : "Dossier"}</Label>
+        <Label>{n ? <>Profile No. {pad(n)} of {all.length}</> : "Founder Profile"}</Label>
       </div>
 
       <header className="mt-12 grid gap-8 md:grid-cols-12">

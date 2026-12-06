@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Label, EASE } from "../../components/ui/bits";
 import { Stamp, STAMP_HELP, stampKind } from "../../components/ui/Stamp";
 import { host, linkedinFor } from "../../lib/hooks";
+import { safeHttpUrl } from "../../../shared/normalize";
 import type { Company, Founder, Match, Overlap } from "../../../shared/types";
 
 const ext = "inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.2em] text-graphite transition-colors hover:text-accent";
@@ -10,15 +11,18 @@ const ext = "inline-flex items-center gap-1 font-mono text-[10px] uppercase trac
 /** LinkedIn / X / website as text labels (no brand logos). */
 export function Links({ x, website }: { x: Founder | Company; website?: string | null }) {
   const li = linkedinFor(x);
+  const liHref = li ? safeHttpUrl(li.href) : null;
+  const twHref = safeHttpUrl(x.twitter_url);
+  const webHref = safeHttpUrl(website);
   return (
     <span className="flex flex-wrap gap-x-5 gap-y-2">
-      {li && (
-        <a href={li.href} target="_blank" rel="noreferrer" className={ext} title={li.exact ? "LinkedIn profile linked from a public source (their YC page or company site)" : "No profile link found: searches LinkedIn for this name"}>
+      {li && liHref && (
+        <a href={liHref} target="_blank" rel="noreferrer" className={ext} title={li.exact ? "LinkedIn profile linked from a public source (their YC page or company site)" : "No profile link found: searches LinkedIn for this name"}>
           {li.exact ? "LinkedIn" : "Find on LinkedIn"} <ArrowUpRight size={10} />
         </a>
       )}
-      {x.twitter_url && <a href={x.twitter_url} target="_blank" rel="noreferrer" className={ext}>X <ArrowUpRight size={10} /></a>}
-      {website && <a href={website} target="_blank" rel="noreferrer" className={ext}>{host(website)} <ArrowUpRight size={10} /></a>}
+      {twHref && <a href={twHref} target="_blank" rel="noreferrer" className={ext}>X <ArrowUpRight size={10} /></a>}
+      {webHref && <a href={webHref} target="_blank" rel="noreferrer" className={ext}>{host(webHref)} <ArrowUpRight size={10} /></a>}
     </span>
   );
 }

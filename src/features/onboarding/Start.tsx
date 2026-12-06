@@ -136,7 +136,7 @@ export default function Start() {
                   <span className="serif mt-5 text-3xl">Drop your CV here</span>
                   <span className="label mt-3 text-graphite">or click to choose · PDF or TXT</span>
                 </button>
-                <input ref={input} type="file" accept=".pdf,.txt,.md,application/pdf,text/plain" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
+                <input ref={input} type="file" accept=".pdf,.txt,.md,application/pdf,text/plain" className="hidden" onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ""; }} />
               </motion.div>
             ) : (
               <motion.div key="paste" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.35, ease: EASE }} className="mt-6">

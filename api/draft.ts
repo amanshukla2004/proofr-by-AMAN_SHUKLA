@@ -8,6 +8,7 @@ import { findFounder } from "./_lib/data.js";
 import { ROLES } from "../shared/sectors.js";
 import { DRAFT_STYLES, DRAFT_SYSTEM, TONES } from "./_lib/prompts.js";
 import { buildFacts, firstName } from "../shared/facts.js";
+import { safeHttpUrl } from "../shared/normalize.js";
 import { templateDraft } from "../shared/template.js";
 import { checkDraft } from "../shared/check.js";
 import type { Draft, Profile } from "../shared/types.js";
@@ -17,10 +18,14 @@ interface In { founder_id?: string; profile?: Profile; tone?: string; style?: st
 function appendSignOff(body: string, profile: Profile): string {
   const name = profile.name?.trim();
   const links = [profile.links.github, profile.links.linkedin, profile.links.portfolio].filter(Boolean).slice(0, 2);
-  if (!name && !links.length) return body.trim();
-  const lines = [body.trim(), ""];
-  if (name) lines.push("Thanks,", name);
-  if (links.length) lines.push(links.join(" · "));
+  const trimmed = body.trim();
+  const tail = trimmed.split("\n").slice(-3).join("\n").toLowerCase();
+  const hasName = !!name && tail.includes(name.toLowerCase());
+  const missingLinks = links.filter((l) => !trimmed.includes(l!));
+  if ((!name || hasName) && !missingLinks.length) return trimmed;
+  const lines = [trimmed, ""];
+  if (name && !hasName) lines.push("Thanks,", name);
+  if (missingLinks.length) lines.push(missingLinks.join(" · "));
   return lines.join("\n");
 }
 
@@ -81,7 +86,11 @@ function sanitizeProfile(p: Profile): Profile {
   return {
     version: 1, source: p.source === "sample" ? "sample" : "resume",
     name: s(p.name, 80), email: "", location: s(p.location, 80), headline: s(p.headline, 160),
-    links: { github: s(lnk.github, 200) || undefined, linkedin: s(lnk.linkedin, 200) || undefined, portfolio: s(lnk.portfolio, 200) || undefined },
+    links: {
+      github: safeHttpUrl(s(lnk.github, 200)) || undefined,
+      linkedin: safeHttpUrl(s(lnk.linkedin, 200)) || undefined,
+      portfolio: safeHttpUrl(s(lnk.portfolio, 200)) || undefined,
+    },
     education: objs<Profile["education"][number]>(p.education, 4).map((e) => ({ id: s(e.id, 40), institution: s(e.institution, 100), degree: s(e.degree, 60), field: s(e.field, 80), end_year: Number(e.end_year) || null })),
     experience: objs<Profile["experience"][number]>(p.experience, 5).map((x) => ({ id: s(x.id, 40), company: s(x.company, 100), title: s(x.title, 80), summary: s(x.summary, 200) })),
     projects: objs<Profile["projects"][number]>(p.projects, 5).map((x) => ({ id: s(x.id, 40), name: s(x.name, 80), description: s(x.description, 240), tech: strs(x.tech, 8, 30), link: s(x.link, 200) || undefined })),

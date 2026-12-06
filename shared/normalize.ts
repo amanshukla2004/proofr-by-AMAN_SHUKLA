@@ -57,3 +57,17 @@ export function city(raw: string | null | undefined): string | null {
   // "Bangalore, Karnataka" / "New Delhi, India": try the whole string, then the part before the first comma
   return CITY[squash(raw)] ?? CITY[squash(raw.split(",")[0])] ?? raw.split(",")[0].trim();
 }
+
+/** Allow only http(s) URLs so crafted backups or LLM output can never inject javascript: or data: links. */
+export function safeHttpUrl(raw: string | null | undefined): string | null {
+  const s = (raw || "").trim();
+  if (!s) return null;
+  const candidate = /^https?:\/\//i.test(s) ? s : (!/^[a-z][a-z0-9+.-]*:/i.test(s) && s.includes(".") ? `https://${s}` : "");
+  if (!candidate) return null;
+  try {
+    const u = new URL(candidate);
+    return u.protocol === "http:" || u.protocol === "https:" ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}

@@ -4,7 +4,7 @@ import { body, clientIp, fail, HttpError, requirePost, send, type Req, type Res 
 import { aiEnabled, groqJson } from "./_lib/groq.js";
 import { limit } from "./_lib/ratelimit.js";
 import { EXTRACT_SYSTEM } from "./_lib/prompts.js";
-import { canon, squash } from "../shared/normalize.js";
+import { canon, safeHttpUrl, squash } from "../shared/normalize.js";
 import { ROLES, SECTOR_IDS } from "../shared/sectors.js";
 
 interface RawItem { [k: string]: unknown; evidence?: string }
@@ -77,10 +77,11 @@ export default async function handler(req: Req, res: Res) {
 
     const projects = keep(raw.projects, "name", (x) => {
       const link = str(x.link);
+      const safeLink = link && urlInText(link) ? safeHttpUrl(link) : null;
       return {
         id: crypto.randomUUID(), name: str(x.name), description: str(x.description) || undefined,
         tech: Array.isArray(x.tech) ? (x.tech as unknown[]).map(str).filter(Boolean).slice(0, 8) : [],
-        link: link && urlInText(link) ? link : undefined, evidence: str(x.evidence),
+        link: safeLink || undefined, evidence: str(x.evidence),
       };
     });
     const achievements = (raw.achievements || []).flatMap((x) => {
@@ -92,7 +93,13 @@ export default async function handler(req: Req, res: Res) {
     const skills = [...new Set((raw.skills || []).map(str).filter((s) => s && nameInText(s, text)))].slice(0, 15);
     const interests = (raw.interests || []).map((i) => str(i.sector)).filter((s) => SECTOR_IDS.includes(s)).slice(0, 4);
     const roles = (raw.roles || []).map(str).filter((r) => ROLES.some((x) => x.id === r)).slice(0, 3);
-    const links = Object.fromEntries(Object.entries(raw.links || {}).filter(([, v]) => str(v) && urlInText(str(v))));
+    const links = Object.fromEntries(
+      Object.entries(raw.links || {}).flatMap(([k, v]) => {
+        const s = str(v);
+        const safe = s && urlInText(s) ? safeHttpUrl(s) : null;
+        return safe ? [[k, safe]] : [];
+      }),
+    );
     const rawEmail = str(raw.email).replace(/^mailto:/i, "");
 
     return send(res, 200, {

@@ -80,7 +80,7 @@ export default function Settings() {
           <dl className="grid max-w-sm grid-cols-[80px_1fr] gap-y-2 font-mono text-[12px]">
             <dt>J / K</dt><dd className="text-graphite">next / previous founder</dd>
             <dt>Enter</dt><dd className="text-graphite">write the email</dd>
-            <dt>O</dt><dd className="text-graphite">open the full dossier</dd>
+            <dt>O</dt><dd className="text-graphite">open the founder profile</dd>
           </dl>
         </Row>
 

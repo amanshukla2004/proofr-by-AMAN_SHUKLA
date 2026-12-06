@@ -403,4 +403,13 @@ test("template: a cut-off or emoji one-liner is not quoted", () => {
   }
 });
 
+test("security: safeHttpUrl allows http(s) and rejects javascript:/data: schemes", async () => {
+  const { safeHttpUrl } = await vite.ssrLoadModule("/shared/normalize.ts");
+  assert.equal(safeHttpUrl("https://github.com/amanshukla2004"), "https://github.com/amanshukla2004");
+  assert.equal(safeHttpUrl("github.com/amanshukla2004"), "https://github.com/amanshukla2004");
+  assert.equal(safeHttpUrl("javascript:alert(1)"), null);
+  assert.equal(safeHttpUrl("data:text/html,<script>alert(1)</script>"), null);
+  assert.equal(safeHttpUrl("vbscript:msgbox(1)"), null);
+});
+
 test.after(() => vite.close());

@@ -65,7 +65,7 @@ export default function Compose() {
   const [nudge, setNudge] = useState(false);
   const addrInput = useRef<HTMLInputElement>(null);
   const area = useRef<HTMLTextAreaElement>(null);
-  const started = useRef(false);
+  const started = useRef("");
   const dirty = useRef(false);          // the user has edited since the last generated draft
   const request = useRef(0);            // only the latest generate() may write its result
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -98,6 +98,8 @@ export default function Compose() {
   const generate = useCallback(async (opts: { tone?: Tone; style?: Style; instruction?: string } = {}) => {
     if (!c || !f) return;
     if (dirty.current && !confirm("Replace your edits with a new draft?")) return;
+    if (opts.tone) setSettings({ tone: opts.tone });
+    if (opts.style) setStyle(opts.style);
     const my = ++request.current;
     if (timer.current) { clearTimeout(timer.current); timer.current = null; }
     setLoading(true);
@@ -116,19 +118,23 @@ export default function Compose() {
     dirty.current = false;
     save(d);
     setLoading(false);
-  }, [c, f, p, tone, style, kind, save]);
+  }, [c, f, p, tone, style, kind, save, setSettings]);
 
-  // first load: reuse a saved draft of this kind, otherwise write one
+  // load or generate when founder or kind changes
   useEffect(() => {
-    if (started.current || !c || !f) return;
-    started.current = true;
+    if (!c || !f) return;
+    const key = `${f.id}:${kind}`;
+    if (started.current === key) return;
+    started.current = key;
+    dirty.current = false;
+    if (timer.current) { clearTimeout(timer.current); timer.current = null; }
     const saved = kind === "first" ? entry?.draft : entry?.followUpDraft;
     if (saved) {
       setSubject(saved.subject); setBody(saved.body); setUsed(saved.used_fact_ids);
       setOrigin({ by: saved.generated_by, warnings: saved.warnings ?? [] });
       setFacts(buildFacts(p, c, f));
     } else generate();
-  }, [c, f]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [c, f, kind]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // autosave edits (and save immediately when leaving the page or the tab)
   useEffect(() => {
@@ -250,14 +256,14 @@ export default function Compose() {
             <div className="flex flex-wrap items-center gap-2">
               <span className="label-tight mr-1 text-graphite">Style</span>
               {STYLES.map((s) => (
-                <Chip key={s.id} on={style === s.id} disabled={loading || aiOn === false} onClick={() => { setStyle(s.id); generate({ style: s.id }); }}>{s.label}</Chip>
+                <Chip key={s.id} on={style === s.id} disabled={loading || aiOn === false} onClick={() => generate({ style: s.id })}>{s.label}</Chip>
               ))}
             </div>
             <div className="flex flex-col gap-4 border-t border-line pt-4 md:flex-row md:items-center">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="label-tight mr-1 text-graphite">Tone</span>
                 {(["warm", "formal", "brief"] as Tone[]).map((t) => (
-                  <Chip key={t} on={tone === t} disabled={loading || aiOn === false} onClick={() => { setSettings({ tone: t }); generate({ tone: t }); }}>{t[0].toUpperCase() + t.slice(1)}</Chip>
+                  <Chip key={t} on={tone === t} disabled={loading || aiOn === false} onClick={() => generate({ tone: t })}>{t[0].toUpperCase() + t.slice(1)}</Chip>
                 ))}
                 <Button variant="quiet" type="button" disabled={loading || aiOn === false} onClick={() => generate({ tone, style })} className="!px-3 !py-2">
                   <RefreshCw size={12} className={loading ? "animate-spin" : ""} /> Regenerate
