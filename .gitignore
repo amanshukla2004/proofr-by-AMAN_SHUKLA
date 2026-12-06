@@ -1,0 +1,30 @@
+# secrets: never commit
+.env
+.env.*
+!.env.example
+
+# python pipeline
+pipeline/.venv/
+__pycache__/
+*.pyc
+# page caches and logs (re-created by running the pipeline)
+pipeline/raw/
+# working database (the exported JSON/CSV are committed instead)
+pipeline/startups.db
+pipeline/*.db-*
+
+# node / build
+node_modules/
+dist/
+.vercel/
+.vite/
+*.log
+
+# local AI session & planning notes (not needed on GitHub)
+CLAUDE.md
+project-context/
+
+# os / editor
+.DS_Store
+Thumbs.db
+.vscode/

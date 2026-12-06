@@ -1,0 +1,63 @@
+{
+ "founders": 555,
+ "founders_with_primary_email": 443,
+ "by_method_status": [
+  {
+   "method": "pattern",
+   "smtp_status": "catch_all",
+   "n": 256
+  },
+  {
+   "method": "pattern",
+   "smtp_status": "valid",
+   "n": 179
+  },
+  {
+   "method": "published",
+   "smtp_status": "catch_all",
+   "n": 6
+  },
+  {
+   "method": "pattern",
+   "smtp_status": "unknown",
+   "n": 1
+  },
+  {
+   "method": "published",
+   "smtp_status": "valid",
+   "n": 1
+  }
+ ],
+ "catch_all_domains": 129,
+ "verifiable_domains": 121,
+ "learned_patterns": [
+  {
+   "email_pattern": "{first}",
+   "n": 88
+  },
+  {
+   "email_pattern": "{first}.{last}",
+   "n": 7
+  },
+  {
+   "email_pattern": "{f}.{last}",
+   "n": 1
+  },
+  {
+   "email_pattern": "{first}{last}",
+   "n": 1
+  }
+ ],
+ "companies_exported": 255,
+ "founders_exported": 524,
+ "founders_with_education": 96,
+ "founders_with_past_companies": 47,
+ "companies_hiring": 126,
+ "by_source": {
+  "yc": 160,
+  "elevation": 98
+ },
+ "in_both_sources": 3,
+ "founders_with_linkedin": 518,
+ "companies_with_linkedin": 238
+}

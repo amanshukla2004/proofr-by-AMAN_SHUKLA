@@ -1,0 +1,98 @@
+@import "tailwindcss";
+@import "@fontsource/playfair-display/400.css";
+@import "@fontsource/playfair-display/400-italic.css";
+@import "@fontsource/space-grotesk/400.css";
+@import "@fontsource/space-grotesk/500.css";
+@import "@fontsource/space-mono/400.css";
+@import "@fontsource/space-mono/700.css";
+
+/* Design tokens: project-context/16-design-spec.md */
+@theme {
+  --color-paper: #f7f6f2;
+  --color-sheet: #fbfaf7;
+  --color-ink: #1c1c1c;
+  --color-graphite: #66655f;
+  --color-muted: #6e6d66; /* darkened from the spec #b4b4b4 to pass WCAG AA (4.5:1) on paper */
+  --color-line: #e5e4de;
+  --color-line-strong: #d3d1c8;
+  --color-accent: #3d7068;
+  --color-accent-deep: #2f5a53;
+  --color-accent-wash: #e3ebe8;
+  --color-amber: #8a5d12; /* darkened for AA contrast */
+  --color-amber-wash: #f3e9d6;
+  --color-scan: #3b82f6;
+
+  --font-serif: "Playfair Display", "Times New Roman", serif;
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, monospace;
+
+  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+  --radius-xs: 1px;
+  --radius-sm: 2px;
+}
+
+@layer base {
+  html { background: var(--color-paper); color: var(--color-ink); }
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    min-height: 100vh;
+  }
+  ::selection { background: var(--color-accent); color: #fff; }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+  input, textarea, select, button { font: inherit; color: inherit; }
+  textarea { resize: vertical; }
+}
+
+@layer components {
+  /* mono metadata label: 10px, uppercase, wide tracking */
+  .label { font-family: var(--font-mono); font-size: 10px; line-height: 1.4; letter-spacing: 0.3em; text-transform: uppercase; }
+  .label-tight { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; }
+  .mono { font-family: var(--font-mono); }
+  .serif { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.02em; }
+  .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+  .rule-b { border-bottom: 1px solid var(--color-line); }
+  .rule-t { border-top: 1px solid var(--color-line); }
+
+  /* bordered input box so users can clearly see where to type */
+  .field {
+    width: 100%; background: rgba(255, 255, 255, 0.78); border: 1px solid var(--color-line-strong); border-radius: 2px;
+    padding: 10px 12px; outline: none; transition: border-color 300ms var(--ease-editorial), background-color 300ms var(--ease-editorial);
+  }
+  .field:focus { border-color: var(--color-accent); background: #ffffff; }
+  .field::placeholder { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-graphite); opacity: 0.75; }
+
+  /* the marker highlight (resume evidence) */
+  mark.evidence {
+    color: inherit; background: linear-gradient(transparent 55%, rgba(61, 112, 104, 0.22) 55%);
+    background-size: 0% 100%; background-repeat: no-repeat;
+    animation: marker 900ms var(--ease-editorial) forwards;
+  }
+  mark.evidence.static { animation: none; background-size: 100% 100%; }
+}
+
+@keyframes marker { to { background-size: 100% 100%; } }
+@keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+@keyframes pulse-dot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.8); } }
+@keyframes ring { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(2.6); opacity: 0; } }
+
+/* fixed structural grid behind everything (spec: 25/50/75% lines + a 40px masked grid) */
+.bg-grid { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.bg-grid::before {
+  content: ""; position: absolute; inset: 0;
+  background-image:
+    linear-gradient(to right, var(--color-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-line) 1px, transparent 1px);
+  background-size: 40px 40px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, rgba(0, 0, 0, 0.4), transparent 75%);
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, rgba(0, 0, 0, 0.4), transparent 75%);
+}
+.bg-grid .guides { position: absolute; inset: 0; max-width: 80rem; margin: 0 auto; }
+.bg-grid .guides i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--color-line); opacity: 0.7; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  mark.evidence { background-size: 100% 100%; }
+}

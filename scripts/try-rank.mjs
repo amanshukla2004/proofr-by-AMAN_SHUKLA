@@ -1,0 +1,21 @@
+// Quick sanity run of the shared ranking + template with the real data and the sample profile.
+import { createServer } from "vite";
+import { readFileSync } from "node:fs";
+const vite = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "error" });
+const { rank } = await vite.ssrLoadModule("/shared/rank.ts");
+const { buildFacts } = await vite.ssrLoadModule("/shared/facts.ts");
+const { templateDraft } = await vite.ssrLoadModule("/shared/template.ts");
+const { checkDraft } = await vite.ssrLoadModule("/shared/check.ts");
+const { SAMPLE_PROFILE } = await vite.ssrLoadModule("/src/data/sample-profile.ts");
+const db = JSON.parse(readFileSync("src/data/startups.json", "utf8"));
+const t = performance.now();
+const ms = rank(SAMPLE_PROFILE, db.companies);
+console.log(`ranked ${ms.length} in ${(performance.now() - t).toFixed(1)}ms`);
+for (const m of ms.slice(0, 8)) console.log(String(m.score).padStart(3), m.company.name.padEnd(22), (m.founder.name + " · " + m.founder.title).padEnd(40), "|", m.reasons.join(" | "));
+const top = ms.find((m) => m.overlaps.some((o) => o.kind === "college")) || ms[0];
+const facts = buildFacts(SAMPLE_PROFILE, top.company, top.founder);
+const d = templateDraft(SAMPLE_PROFILE, top.company, top.founder, facts);
+console.log("\n--- template for", top.founder.name, "@", top.company.name, "\nSubject:", d.subject, "\n" + d.body);
+console.log("check errors:", checkDraft(d, facts, { founderFirst: top.founder.first_name, companyName: top.company.name, userName: SAMPLE_PROFILE.name }));
+console.log("cold start top 5:", rank(null, db.companies).slice(0, 5).map((m) => m.company.name + "(" + m.company.sectors[0] + ")").join(", "));
+await vite.close();
