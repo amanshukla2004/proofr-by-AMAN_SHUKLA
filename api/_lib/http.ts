@@ -41,6 +41,8 @@ export function body<T>(req: Req): T {
 }
 
 export function clientIp(req: Req): string {
+  const real = req.headers["x-real-ip"] ?? req.headers["x-vercel-forwarded-for"];
+  if (real) return (Array.isArray(real) ? real[0] : real).split(",")[0].trim();
   const fwd = req.headers["x-forwarded-for"];
   return (Array.isArray(fwd) ? fwd[0] : fwd || "local").split(",")[0].trim();
 }

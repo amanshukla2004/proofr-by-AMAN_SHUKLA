@@ -412,4 +412,12 @@ test("security: safeHttpUrl allows http(s) and rejects javascript:/data: schemes
   assert.equal(safeHttpUrl("vbscript:msgbox(1)"), null);
 });
 
+test("security: clientIp prefers trusted proxy headers over x-forwarded-for", async () => {
+  const { clientIp } = await vite.ssrLoadModule("/api/_lib/http.ts");
+  assert.equal(clientIp({ headers: { "x-real-ip": "203.0.113.5", "x-forwarded-for": "1.2.3.4" } }), "203.0.113.5");
+  assert.equal(clientIp({ headers: { "x-vercel-forwarded-for": "203.0.113.6", "x-forwarded-for": "1.2.3.4" } }), "203.0.113.6");
+  assert.equal(clientIp({ headers: { "x-forwarded-for": "198.51.100.1, 10.0.0.1" } }), "198.51.100.1");
+  assert.equal(clientIp({ headers: {} }), "local");
+});
+
 test.after(() => vite.close());
